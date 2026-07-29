@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Hari Font Converter</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background-color: #f8fafc;
+            border: 1px solid var(--border-color);
+            padding: 1.5rem;
+            border-radius: var(--radius-md);
+            text-align: center;
+        }
+        .stat-card h4 {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.5rem;
+        }
+        .stat-card .stat-val {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        .btn-sm {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.85rem;
+            border-radius: var(--radius-sm);
+        }
+        .quick-expiry-btn {
+            padding: 0.35rem 0.6rem;
+            font-size: 0.8rem;
+            background-color: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .quick-expiry-btn:hover {
+            background-color: #cbd5e1;
+        }
+        .quick-expiry-container {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-top: 0.5rem;
+        }
+    </style>
+</head>
+<body class="bg-main">
+
+    <!-- Header -->
+    <header>
+        <div class="logo-container">
+            <div class="logo-icon">H</div>
+            <div class="logo-text">Hari Font Converter <span style="font-size: 0.9rem; font-weight: 500; color: var(--text-muted);">Admin Panel</span></div>
+        </div>
+        <div class="nav-links">
+            <a href="/" class="btn btn-secondary">Go to Converter</a>
+            <a href="/admin/logout" class="btn btn-danger">Admin Logout</a>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container" style="grid-template-columns: 1fr; margin-top: 2rem;">
+        
+        <div class="admin-card">
+            <div class="admin-header">
+                <h2>Admin Management Dashboard</h2>
+                <div>
+                    <strong>Local Server Time:</strong> <span id="server-time">Loading...</span>
+                </div>
+            </div>
+
+            <!-- Stats Bar -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h4>Total Subscribers</h4>
+                    <div class="stat-val" id="total-sub-count">{{ subscribers|length }}</div>
+                </div>
+                <div class="stat-card">
+                    <h4>Active Subscribers</h4>
+                    <div class="stat-val" id="active-sub-count">
+                        {% set active_count = namespace(value=0) %}
+                        {% for sub in subscribers %}
+                            {% if sub.is_active == 1 and not sub.is_expired %}
+                                {% set active_count.value = active_count.value + 1 %}
+                            {% endif %}
+                        {% endfor %}
+                        {{ active_count.value }}
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <h4>Working Proxies</h4>
+                    <div class="stat-val">{{ proxy_count }}</div>
+                </div>
+            </div>
+
+            <div class="admin-grid">
+                
+                <!-- Left Column: Add Subscriber -->
+                <div>
+                    <h3 style="margin-bottom: 1.5rem; color: var(--primary);">Add New Subscriber</h3>
+                    <div id="add-error" class="form-error" style="display: none;"></div>
+                    
+                    <form id="add-subscriber-form" onsubmit="event.preventDefault(); addSubscriber();">
+                        <div class="form-group">
+                            <label class="form-label" for="new_username">Username</label>
+                            <input class="form-input" type="text" id="new_username" required placeholder="e.g. john_doe">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="new_password">Password</label>
+                            <input class="form-input" type="text" id="new_password" required placeholder="Enter password">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="new_expires_at">Expiration Date & Time (YYYY-MM-DD HH:MM:SS)</label>
+                            <input class="form-input" type="text" id="new_expires_at" required placeholder="YYYY-MM-DD HH:MM:SS">
+                            <div class="quick-expiry-container">
+                                <button type="button" class="quick-expiry-btn" onclick="setQuickExpiry(1, 'hour')">+1 Hour</button>
+                                <button type="button" class="quick-expiry-btn" onclick="setQuickExpiry(1, 'day')">+1 Day</button>
+                                <button type="button" class="quick-expiry-btn" onclick="setQuickExpiry(7, 'day')">+7 Days</button>
+                                <button type="button" class="quick-expiry-btn" onclick="setQuickExpiry(1, 'month')">+1 Month</button>
+                                <button type="button" class="quick-expiry-btn" onclick="setQuickExpiry(1, 'year')">+1 Year</button>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary" style="width: 100%; height: 44px; margin-top: 1rem;">
+                            Create Account
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Right Column: Subscriber List -->
+                <div>
+                    <h3 style="margin-bottom: 1.5rem; color: var(--primary);">Existing Subscribers</h3>
+                    
+                    <div class="subscriber-table-container">
+                        <table class="subscriber-table">
+                            <thead>
+                                <tr>
+                                    <th>Username</th>
+                                    <th>Password</th>
+                                    <th>Expires At</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if not subscribers %}
+                                    <tr>
+                                        <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+                                            No subscribers found. Create one using the form on the left.
+                                        </td>
+                                    </tr>
+                                {% endif %}
+                                {% for sub in subscribers %}
+                                    <tr id="row-{{ sub.id }}">
+                                        <td><strong>{{ sub.username }}</strong></td>
+                                        <td>
+                                            <input type="text" value="{{ sub.password }}" class="form-input" style="padding: 0.25rem 0.5rem; font-size: 0.9rem;" onchange="updatePassword({{ sub.id }}, this.value)">
+                                        </td>
+                                        <td>
+                                            <input type="text" value="{{ sub.expires_at }}" class="form-input" style="padding: 0.25rem 0.5rem; font-size: 0.9rem; font-family: monospace;" onchange="updateExpiry({{ sub.id }}, this.value)">
+                                        </td>
+                                        <td>
+                                            {% if sub.is_active == 0 %}
+                                                <span class="status-badge status-badge-disabled">Disabled</span>
+                                            {% elif sub.is_expired %}
+                                                <span class="status-badge status-badge-expired">Expired</span>
+                                            {% else %}
+                                                <span class="status-badge status-badge-active">Active</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <div style="display: flex; gap: 0.5rem;">
+                                                <button class="btn btn-sm {% if sub.is_active == 1 %}btn-secondary{% else %}btn-primary{% endif %}" onclick="toggleActive({{ sub.id }}, {{ sub.is_active }})">
+                                                    {% if sub.is_active == 1 %}Disable{% else %}Enable{% endif %}
+                                                </button>
+                                                <button class="btn btn-danger btn-sm" onclick="deleteSubscriber({{ sub.id }})">
+                                                    Delete
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2026 Hari Font Converter. All Rights Reserved.</p>
+    </footer>
+
+    <!-- Scripting -->
+    <script>
+        // Update Server Time Clock
+        function updateClock() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            document.getElementById('server-time').innerText = `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // Helper to compute quick expiration
+        function setQuickExpiry(amount, unit) {
+            const now = new Date();
+            if (unit === 'hour') {
+                now.setHours(now.getHours() + amount);
+            } else if (unit === 'day') {
+                now.setDate(now.getDate() + amount);
+            } else if (unit === 'month') {
+                now.setMonth(now.getMonth() + amount);
+            } else if (unit === 'year') {
+                now.setFullYear(now.getFullYear() + amount);
+            }
+            
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            
+            document.getElementById('new_expires_at').value = `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+        }
+
+        // Add Subscriber AJAX
+        function addSubscriber() {
+            const errorDiv = document.getElementById('add-error');
+            errorDiv.style.display = 'none';
+            errorDiv.innerText = '';
+            
+            const username = document.getElementById('new_username').value;
+            const password = document.getElementById('new_password').value;
+            const expires_at = document.getElementById('new_expires_at').value;
+            
+            fetch('/admin/api/subscribers', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password, expires_at })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    window.location.reload();
+                } else {
+                    errorDiv.innerText = data.error || 'Failed to add subscriber';
+                    errorDiv.style.display = 'block';
+                }
+            })
+            .catch(err => {
+                errorDiv.innerText = 'Network error occurred';
+                errorDiv.style.display = 'block';
+            });
+        }
+
+        // Update Subscriber Expiration
+        function updateExpiry(subId, newExpiry) {
+            fetch(`/admin/api/subscribers/${subId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ expires_at: newExpiry })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Expiration date updated successfully!');
+                    window.location.reload();
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            });
+        }
+
+        // Update Subscriber Password
+        function updatePassword(subId, newPassword) {
+            fetch(`/admin/api/subscribers/${subId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ password: newPassword })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Password updated successfully!');
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            });
+        }
+
+        // Toggle Subscriber Active status
+        function toggleActive(subId, currentStatus) {
+            const newStatus = currentStatus === 1 ? false : true;
+            fetch(`/admin/api/subscribers/${subId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ is_active: newStatus })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    window.location.reload();
+                } else {
+                    alert('Error toggling subscriber status: ' + data.error);
+                }
+            });
+        }
+
+        // Delete Subscriber
+        function deleteSubscriber(subId) {
+            if (!confirm('Are you sure you want to delete this subscriber?')) {
+                return;
+            }
+            
+            fetch(`/admin/api/subscribers/${subId}`, {
+                method: 'DELETE'
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById(`row-${subId}`).remove();
+                    // Reload to update stats counts
+                    window.location.reload();
+                } else {
+                    alert('Error deleting subscriber: ' + data.error);
+                }
+            });
+        }
+        
+        // Default quick expiration set on page load (+1 month)
+        setQuickExpiry(1, 'month');
+    </script>
+
+</body>
+</html>

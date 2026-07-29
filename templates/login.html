@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if is_admin %}Admin Login{% else %}Subscriber Login{% endif %} | Hari Font Converter</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="bg-main">
+
+    <!-- Header -->
+    <header>
+        <div class="logo-container">
+            <div class="logo-icon">H</div>
+            <div class="logo-text">Hari Font Converter</div>
+        </div>
+        <div class="nav-links">
+            <a href="/" class="btn btn-secondary">Back to Converter</a>
+        </div>
+    </header>
+
+    <!-- Main Auth Form -->
+    <div class="auth-container">
+        <div class="auth-header">
+            <h2>{% if is_admin %}Admin Dashboard Login{% else %}Subscriber Login{% endif %}</h2>
+            <p>{% if is_admin %}Enter administrator credentials to manage subscribers{% else %}Enter your subscription account details to unlock unlimited conversions{% endif %}</p>
+        </div>
+
+        {% if error %}
+            <div class="form-error">
+                <strong>Error:</strong> {{ error }}
+            </div>
+        {% endif %}
+
+        <form method="POST" action="{% if is_admin %}/admin/login{% else %}/login{% endif %}">
+            <div class="form-group">
+                <label class="form-label" for="username">Username</label>
+                <input class="form-input" type="text" id="username" name="username" placeholder="Enter username" required autofocus>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="password">Password</label>
+                <input class="form-input" type="password" id="password" name="password" placeholder="Enter password" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; height: 46px; margin-top: 1rem; font-size: 1.05rem;">
+                {% if is_admin %}Access Admin Dashboard{% else %}Sign In & Unlock Premium{% endif %}
+            </button>
+        </form>
+    </div>
+
+    <!-- Footer -->
+    <footer style="margin-top: auto;">
+        <p>&copy; 2026 Hari Font Converter. All Rights Reserved.</p>
+    </footer>
+
+</body>
+</html>

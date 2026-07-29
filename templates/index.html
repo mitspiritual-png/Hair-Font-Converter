@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hari Font Converter | Gujarati, Hindi, Marathi, Nepali Font Converter</title>
+    <meta name="description" content="Convert legacy non-Unicode fonts into modern Unicode and vice versa for Gujarati, Hindi, Marathi, and Nepali languages. Ad-free and premium experience.">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="logo-container">
+            <div class="logo-icon">H</div>
+            <div class="logo-text">Hari Font Converter</div>
+        </div>
+        <div class="nav-links">
+            <a href="/" class="btn btn-secondary">Home</a>
+            {% if subscriber_info %}
+                <span class="user-badge"><span class="badge-dot"></span>Premium: {{ subscriber_info.username }}</span>
+                <a href="/logout" class="btn btn-danger">Logout</a>
+            {% else %}
+                <a href="/login" class="btn btn-primary">Subscriber Login</a>
+            {% endif %}
+            
+            {% if session.get('admin_logged_in') %}
+                <a href="/admin" class="btn btn-secondary" style="border-color: var(--success); color: var(--success);">Admin Dashboard</a>
+            {% endif %}
+        </div>
+    </header>
+
+    <!-- User Premium Ribbon -->
+    {% if subscriber_info %}
+    <div class="user-ribbon">
+        <div><strong>Status:</strong> Active Premium Subscription</div>
+        <div><strong>Valid Until:</strong> {{ subscriber_info.expires_at }}</div>
+    </div>
+    {% endif %}
+
+    <!-- Main Container -->
+    <div class="container">
+        
+        <!-- Sidebar Navigation (Language Selection) -->
+        <div class="sidebar">
+            <h3>Languages</h3>
+            <div class="lang-btn active" data-lang="gujarati" id="btn-guj">Gujarati</div>
+            <div class="lang-btn" data-lang="hindi" id="btn-hin">Hindi</div>
+            <div class="lang-btn" data-lang="marathi" id="btn-mar">Marathi</div>
+            <div class="lang-btn" data-lang="nepali" id="btn-nep">Nepali</div>
+        </div>
+
+        <!-- Conversion Workspace -->
+        <div class="workspace">
+            <div class="workspace-panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <h2 id="workspace-title">Gujarati Font Converter</h2>
+                    </div>
+                </div>
+
+                <!-- Converter Grid Interface -->
+                <div class="converter-grid">
+                    
+                    <!-- Left Area: Non-Unicode Font -->
+                    <div class="text-column">
+                        <label class="control-label" for="drpNonUnicodeFont">Non-Unicode (Legacy) Font</label>
+                        <select id="drpNonUnicodeFont" class="font-select">
+                            <!-- Dynamic Content -->
+                        </select>
+                        
+                        <div class="textarea-container">
+                            <textarea id="txtNonUnicode" class="converter-textarea" placeholder="Paste or type non-Unicode legacy text here..."></textarea>
+                            <div class="textarea-footer">
+                                <span id="lblNonUnicodeChars">Characters: 0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Middle Area: Action Buttons -->
+                    <div class="action-column">
+                        <button id="btnNonUnicodeToUnicode" class="btn-convert btn-convert-primary" title="Convert to Unicode">
+                            Convert To Unicode &gt;&gt;
+                        </button>
+                        <button id="btnUnicodeToNonUnicode" class="btn-convert btn-convert-secondary" title="Convert to Legacy">
+                            &lt;&lt; Convert To Legacy
+                        </button>
+                    </div>
+
+                    <!-- Right Area: Unicode Font -->
+                    <div class="text-column">
+                        <label class="control-label" for="drpUnicodeFont">Unicode Font</label>
+                        <select id="drpUnicodeFont" class="font-select">
+                            <!-- Dynamic Content -->
+                        </select>
+                        
+                        <div class="textarea-container">
+                            <textarea id="txtUnicode" class="converter-textarea" placeholder="Paste or type modern Unicode text here..."></textarea>
+                            <div class="textarea-footer">
+                                <span id="lblUnicodeChars">Characters: 0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Warning/Information Alert Area -->
+                <div id="lblWarning" class="warning-bar warning-bar-info">
+                    {% if subscriber_info %}
+                        Premium Unlimited Access Enabled. No character limits or daily conversion limits.
+                    {% else %}
+                        Free Version: Character limit is 200 per attempt. Subscribers get unlimited access.
+                    {% endif %}
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2026 Hari Font Converter. All Rights Reserved. | <a href="/admin/login" style="color: var(--text-muted); text-decoration: none;">Admin Login</a></p>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script>
+        // Global variables passed from server template
+        const isSubscriber = {% if subscriber_info %}true{% else %}false{% endif %};
+    </script>
+    <script src="{{ url_for('static', filename='js/font_data.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/converter.js') }}"></script>
+</body>
+</html>
